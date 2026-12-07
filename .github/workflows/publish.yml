@@ -1,0 +1,14 @@
+name: publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Dummy production publish (marker only)
+        run: echo "published ${GITHUB_SHA} from ${GITHUB_REF}"
