@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
 // The release gate on a site's production path (spec S3 v0.5 7.8; PL decision 3.1, 2026-12-23).
-// This one file is copied into the site's repository (`.github/seo-os/release-gate.ts`) and runs
+// This file is copied into the site's repository (`.github/seo-os/release-gate.mts`) and runs
 // there in the production job, directly before the upload. So it imports nothing of ours, and
 // Node 24 runs it as it is.
 // It answers one question from GitHub's live state: may exactly this commit be published now?
@@ -144,7 +144,8 @@ export async function checkRelease(request: GateRequest, fetchFn: Fetch): Promis
   }
 }
 
-async function main(): Promise<void> {
+/** The command (`run.mts` calls it without any condition): exit code 1 on every refusal. */
+export async function main(): Promise<void> {
   const env = (name: string) => process.env[name] ?? "";
   let event: unknown = null;
   try {
@@ -173,5 +174,3 @@ async function main(): Promise<void> {
   process.stdout.write(`SEO OS release gate: refused (${refusals.join(", ")})\n`);
   process.exitCode = 1;
 }
-
-if (import.meta.main) await main();
