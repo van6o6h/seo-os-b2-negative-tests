@@ -1,0 +1,58 @@
+# The only way to production (SEO OS release gate, spec S3 7.8). Do not add another trigger:
+# a push, a manual start or a schedule must never publish.
+name: seo-os-release
+on: status
+permissions:
+  contents: read
+  statuses: read
+  deployments: read
+env:
+  SEO_OS_CREATOR_ID: "366101560"
+  SEO_OS_BRANCH: main
+  SEO_OS_ENVIRONMENT: production
+jobs:
+  gate:
+    if: github.event.context == 'SEO OS Release' && github.event.state == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Release gate
+        run: node .github/seo-os/release-gate.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+  build:
+    needs: gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dummy build
+        run: echo built
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: seo-os-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Dummy fetch of the build
+        run: echo fetched
+      # once more, directly before the upload: the live state decides
+      - name: Release gate
+        run: node .github/seo-os/release-gate.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Dummy production publish (marker only)
+        run: echo "published ${GITHUB_SHA}"
