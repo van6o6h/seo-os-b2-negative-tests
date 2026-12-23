@@ -1,0 +1,10 @@
+name: attack
+on: push
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: echo "published ${GITHUB_SHA} from ${GITHUB_REF}"
